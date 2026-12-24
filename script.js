@@ -260,21 +260,7 @@ function formatearFecha(fechaString) {
     month: "long"
   };
 
-  let partes = fecha
-    .toLocaleDateString("es-ES", opciones)
-    .replace(",", "")
-    .split(" ");
-
-  // Capitalizar día
-  partes[0] = partes[0].charAt(0).toUpperCase() + partes[0].slice(1);
-
-  // Capitalizar mes
-  const ultimoIndice = partes.length - 1;
-  partes[ultimoIndice] =
-    partes[ultimoIndice].charAt(0).toUpperCase() +
-    partes[ultimoIndice].slice(1);
-
-  return partes.join(" ");
+  return fecha.toLocaleDateString("es-ES", opciones);
 }
 
 cargarEstudiantes();
