@@ -403,7 +403,6 @@ td[contenteditable="true"]:focus {
 .foto-estudiante:hover {
     transform: scale(1.7);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border-radius: 50%;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -561,4 +560,13 @@ input[type="checkbox"] {
     .tabla-estudiantes tbody td {
         height: 80px;
     }
+}
+
+#contenedorTabla {
+    padding-bottom: 55px;
+}
+
+.foto-estudiante {
+    transform-origin: left center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
