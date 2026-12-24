@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desarrollo | Grupo | Asignatura</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="shortcut icon" href="images/Logo AAPP.png" type="image/x-icon">
+    <!-- <script src="script.js" defer></script> -->
+</head>
+
+<body>
+    <div class="header">
+        <div class="logoAAPP">
+            <a href="index.html" title="Portafolio AAPP Vista Linda">
+                <img src="images/Logo AAPP.png" alt="Logo de AAPP Vista Linda">
+            </a>
+        </div>
+
+        <div class="infoHeader">
+            <div class="grupo">AAPP Vista Linda | Plan 1996 Educación Extra Edad | |
+            </div>
+
+            <div class="docente">
+                MATEMÁTICA | Docente: Sarla Martinez, Matías Ezequiel
+            </div>
+
+            <div class="horarios">
+                LUN (11:50 a 12:25) - MAR (09:25 a 10:10) - MAR (10:15 a 11:00) - VIE (10:15 a 11:00)
+            </div>
+
+            <div class="verGrupos">
+                <a href="" title="Ver grupos">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Hamburger_icon.svg/250px-Hamburger_icon.svg.png"
+                        alt="Ver grupos" style="filter: invert(1)">
+                </a>
+            </div>
+        </div>
+        <button id="btn-lista">Pasaje de lista</button>
+    </div>
+
+    <br>
+
+    <nav class="pestanas">
+        <a href="calificaciones.html" title="Calificaciones" id="calificaciones">Calificaciones</a>
+        <a href="desarrollo.html" title="Desarrollo">Desarrollo</a>
+        <a href="planificaciones.html" title="Planificaciones">Planificaciones</a>
+        <!-- <a href="" title="Materiales">Materiales</a> -->
+    </nav>
+
+    <br>
+
+    <div id="panel-lista">
+        <input type="date" id="input-fecha" title="Seleccionar fecha">
+        <button id="btn-guardar" alt="Guardar asistencia" onclick="guardarAsistencia(this)">Guardar asistencia</button>
+    </div>
+
+    <div id="contenedorTabla">
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

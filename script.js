@@ -1,0 +1,353 @@
+let fechaActual;
+
+const inputFecha = document.getElementById("input-fecha");
+
+// Usa formato local compatible con input type="date"
+const fechaLocal = new Date().toLocaleDateString("en-CA");
+
+inputFecha.value = fechaLocal;
+fechaActual = fechaLocal;
+
+function calcularAsistencias(estudiante) {
+  return Object.values(estudiante.registros)
+    .filter(valor => valor === true)
+    .length;
+}
+
+// Pegá acá la URL de tu aplicación web de Apps Script (termina en /exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbxNDPTSlKHYM8A3XK1dCzP6UrxocIzzXWbgl-BT0gYgakkmmyff2wmbVjP4TZiNncQq/exec";
+
+async function llamarAPI(datos) {
+  const clave = sessionStorage.getItem("clave") || prompt("Clave de acceso:");
+  // Sin encabezados: así Apps Script no da error de CORS
+  const respuesta = await fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({ ...datos, clave })
+  });
+  const data = await respuesta.json();
+  if (!data.ok) {
+    if (data.error === "CLAVE") sessionStorage.removeItem("clave");
+    throw new Error(data.error === "CLAVE" ? "Clave incorrecta" : data.error);
+  }
+  sessionStorage.setItem("clave", clave);
+  return data;
+}
+
+// Guarda de a un cambio, en orden
+let cola = Promise.resolve();
+function guardar(estudiante, cambio) {
+  const grupo = grupos[grupoActualIndex].nombre;
+  cola = cola
+    .then(() => llamarAPI({ ...cambio, grupo, id: estudiante.id }))
+    .catch(error => alert("No se guardó el cambio: " + error.message + ". Recargá la página."));
+}
+
+let grupos = [];
+let grupoActualIndex = 0;
+let estudiantes = [];
+
+async function cargarEstudiantes() {
+  try {
+    const data = await llamarAPI({ accion: "leer" });
+
+    grupos = data.grupos;
+    crearMenuGrupos();
+    grupoActualIndex = 0;
+
+    estudiantes = grupos[grupoActualIndex].estudiantes;
+    actualizarTitulo();
+
+    estudiantes.sort((a, b) =>
+      a.apellidos.localeCompare(b.apellidos)
+    );
+
+    iniciarApp();
+  } catch (error) {
+    console.error("Error cargando estudiantes:", error);
+    alert("No se pudieron cargar los datos: " + error.message);
+  }
+}
+
+function iniciarApp() {
+  mostrarTabla();
+}
+
+function cambiarGrupo() {
+  grupoActualIndex++;
+
+  if (grupoActualIndex >= grupos.length) {
+    grupoActualIndex = 0;
+  }
+
+  estudiantes = grupos[grupoActualIndex].estudiantes;
+
+  mostrarTabla(); // solo vuelve a dibujar
+}
+
+const enlaces = document.querySelectorAll(".pestanas a");
+
+enlaces.forEach(enlace => {
+  const archivoActual = window.location.pathname.split("/").pop();
+
+  if (enlace.getAttribute("href") === archivoActual) {
+    enlace.classList.add("activo");
+  }
+});
+
+const contenedor = document.getElementById("contenedorTabla");
+
+const tabla = document.createElement("table");
+
+tabla.classList.add("tabla-estudiantes");
+
+contenedor.appendChild(tabla);
+
+const thead = document.createElement("thead");
+tabla.appendChild(thead);
+
+const tbody = document.createElement("tbody");
+tabla.appendChild(tbody);
+
+const filaEncabezados = document.createElement("tr");
+thead.appendChild(filaEncabezados);
+
+const encabezados = ["Foto", "Nombre", "Pasaje de lista", "Asistencias", "Primera reunión", "Juicio de la primera reunión", "Segunda reunión", "Juicio de la segunda reunión"];
+
+encabezados.forEach((encabezado, index) => {
+  const celda = document.createElement("th");
+  celda.textContent = encabezado;
+
+  if (index === 2) {
+    celda.classList.add("col-lista");
+  }
+
+  if (index >= 4) {
+    celda.classList.add("col-reunion");
+  }
+
+  filaEncabezados.appendChild(celda);
+});
+
+function agregarCelda(fila, texto, indiceColumna) {
+  const celda = document.createElement("td");
+  celda.textContent = texto;
+
+  // Columna 3 → Pasaje de lista
+  if (indiceColumna === 2) {
+    celda.classList.add("col-lista");
+  }
+
+  // Columna 4 en adelante → Reuniones
+  if (indiceColumna >= 4) {
+    celda.classList.add("col-reunion");
+  }
+
+  fila.appendChild(celda);
+}
+
+function agregarImagen(fila, ruta) {
+  const celda = document.createElement("td");
+
+  const imagen = document.createElement("img");
+  imagen.src = ruta;
+
+  imagen.classList.add("foto-estudiante"); // 👈 importante
+
+  celda.appendChild(imagen);
+  fila.appendChild(celda);
+
+
+}
+
+function mostrarTabla() {
+
+  tbody.innerHTML = ""; // limpiar por si se vuelve a renderizar
+
+  estudiantes.forEach((estudiante, index) => {
+
+    const fila = document.createElement("tr");
+
+    const numero = String(index + 1).padStart(2, "0");
+
+    agregarImagen(fila, estudiante.foto);
+    agregarCelda(fila, `${numero} - ${estudiante.apellidos}, ${estudiante.nombres}`, 1);
+
+    const celdaLista = document.createElement("td");
+    celdaLista.classList.add("col-lista");
+
+    const estado = document.createElement("span");
+    estado.classList.add("estado-asistencia");
+
+    celdaLista.appendChild(estado);
+    fila.appendChild(celdaLista);
+
+    agregarCelda(fila, calcularAsistencias(estudiante), 3);
+    agregarCelda(fila, estudiante.primeraReunion, 4);
+
+    const celdaJuicioPrimera = document.createElement("td");
+
+    celdaJuicioPrimera.textContent = estudiante.juicioPrimera;
+    celdaJuicioPrimera.contentEditable = true;
+    celdaJuicioPrimera.classList.add("editable");
+
+    celdaJuicioPrimera.addEventListener("blur", () => {
+      if (estudiante.juicioPrimera === celdaJuicioPrimera.textContent) return;
+      estudiante.juicioPrimera = celdaJuicioPrimera.textContent;
+      guardar(estudiante, { accion: "juicio", campo: "juicioPrimera", valor: estudiante.juicioPrimera });
+    });
+
+    fila.appendChild(celdaJuicioPrimera);
+
+    agregarCelda(fila, estudiante.segundaReunion, 6);
+
+    const celdaJuicioSegunda = document.createElement("td");
+
+    celdaJuicioSegunda.textContent = estudiante.juicioSegunda;
+    celdaJuicioSegunda.contentEditable = true;
+    celdaJuicioSegunda.classList.add("editable");
+
+    celdaJuicioSegunda.addEventListener("blur", () => {
+      if (estudiante.juicioSegunda === celdaJuicioSegunda.textContent) return;
+      estudiante.juicioSegunda = celdaJuicioSegunda.textContent;
+      guardar(estudiante, { accion: "juicio", campo: "juicioSegunda", valor: estudiante.juicioSegunda });
+    });
+
+    fila.appendChild(celdaJuicioSegunda);
+
+    tbody.appendChild(fila);
+
+    // Si ya existe registro en esa fecha, marcarlo
+    let asistio = estudiante.registros[fechaActual] === true;
+
+    estado.textContent = asistio ? "✔" : "✖";
+    estado.title = asistio ? "Asistió" : "No asistió";
+    estado.classList.add(asistio ? "asistio" : "no-asistio");
+
+    estado.addEventListener("click", () => {
+
+      asistio = !asistio;
+
+      estudiante.registros[fechaActual] = asistio;
+
+      estado.textContent = asistio ? "✔" : "✖";
+      estado.title = asistio ? "Asistió" : "No asistió";
+
+      estado.classList.toggle("asistio");
+      estado.classList.toggle("no-asistio");
+
+      estado.classList.add("pop");
+
+      setTimeout(() => {
+        estado.classList.remove("pop");
+      }, 250);
+
+      guardar(estudiante, { accion: "asistencia", fecha: fechaActual, valor: asistio });
+    });
+  });
+}
+
+function formatearFecha(fechaString) {
+  // Separar manualmente año, mes y día
+  const [anio, mes, dia] = fechaString.split("-");
+
+  // Crear fecha en horario local
+  const fecha = new Date(anio, mes - 1, dia);
+
+  const opciones = {
+    weekday: "long",
+    day: "numeric",
+    month: "long"
+  };
+
+  let partes = fecha
+    .toLocaleDateString("es-ES", opciones)
+    .replace(",", "")
+    .split(" ");
+
+  // Capitalizar día
+  partes[0] = partes[0].charAt(0).toUpperCase() + partes[0].slice(1);
+
+  // Capitalizar mes
+  const ultimoIndice = partes.length - 1;
+  partes[ultimoIndice] =
+    partes[ultimoIndice].charAt(0).toUpperCase() +
+    partes[ultimoIndice].slice(1);
+
+  return partes.join(" ");
+}
+
+cargarEstudiantes();
+actualizarEncabezadoFecha();
+
+const boton = document.getElementById("btn-lista");
+
+if (boton) {
+  boton.addEventListener("click", () => {
+    tabla.classList.toggle("modo-lista");
+    panelLista.classList.toggle("visible");
+
+    boton.textContent = tabla.classList.contains("modo-lista")
+      ? "Ver reuniones"
+      : "Pasaje de Lista";
+  });
+}
+
+function actualizarEncabezadoFecha() {
+  filaEncabezados.children[2].textContent =
+    `Pasaje de lista (${formatearFecha(fechaActual)})`;
+}
+
+inputFecha.addEventListener("change", () => {
+  fechaActual = inputFecha.value;
+  actualizarEncabezadoFecha();
+  mostrarTabla();
+});
+
+const panelLista = document.getElementById("panel-lista");
+
+const btnGrupos = document.getElementById("btn-grupos");
+
+if (btnGrupos) {
+  btnGrupos.addEventListener("click", (e) => {
+    e.preventDefault();
+
+    const menu = document.getElementById("menu-grupos");
+
+    menu.classList.toggle("oculto");
+  });
+}
+
+function crearMenuGrupos() {
+  const menu = document.getElementById("menu-grupos");
+
+  menu.innerHTML = "";
+
+  grupos.forEach((grupo, index) => {
+    const btn = document.createElement("button");
+    if (index === grupoActualIndex) {
+      btn.classList.add("grupo-activo");
+    }
+    btn.textContent = grupo.nombre;
+
+    btn.addEventListener("click", () => {
+      grupoActualIndex = index;
+      estudiantes = grupos[index].estudiantes;
+
+      estudiantes.sort((a, b) =>
+        a.apellidos.localeCompare(b.apellidos)
+      );
+
+      mostrarTabla();
+      actualizarTitulo();
+      crearMenuGrupos();
+      menu.classList.add("oculto");
+    });
+
+    menu.appendChild(btn);
+  });
+}
+
+function actualizarTitulo() {
+  const nombreGrupo = grupos[grupoActualIndex].nombre;
+  document.title = `${nombreGrupo} - Portafolio AAPP`;
+}
