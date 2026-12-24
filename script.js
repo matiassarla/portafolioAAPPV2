@@ -78,6 +78,7 @@ window.addEventListener("beforeunload", e => {
 });
 
 let grupos = [];
+let docentes = [];
 let grupoActualIndex = 0;
 let estudiantes = [];
 
@@ -87,6 +88,7 @@ async function cargarEstudiantes() {
     const data = await llamarAPI({ accion: "leer" });
 
     grupos = data.grupos;
+    docentes = data.docentes || [];
 
     let guardado;
     try { guardado = localStorage.getItem("grupo"); } catch (e) {}
@@ -344,11 +346,64 @@ function seleccionarGrupo(index) {
   try { localStorage.setItem("grupo", nombre); } catch (e) {}
 
   document.getElementById("grupo-actual").textContent = nombre;
-  document.getElementById("horarios").textContent = HORARIOS[nombre] || "Horarios a definir";
+  prepararHorarios(nombre);
   document.title = `${nombre} - Portafolio AAPP`;
 
   crearMenuGrupos();
   mostrarTabla();
   document.querySelector('#menu-grupos [aria-pressed="true"]')
     .scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+// Ventana con los horarios del grupo
+const ventanaHorarios = document.createElement("dialog");
+ventanaHorarios.className = "ventana-horarios";
+document.body.appendChild(ventanaHorarios);
+// Se cierra al tocar fuera de la ventana
+ventanaHorarios.addEventListener("click", e => {
+  if (e.target === ventanaHorarios) ventanaHorarios.close();
+});
+
+function crear(etiqueta, texto, clase) {
+  const elemento = document.createElement(etiqueta);
+  if (texto) elemento.textContent = texto;
+  if (clase) elemento.className = clase;
+  return elemento;
+}
+
+function prepararHorarios(grupo) {
+  const boton = crear("button", "🕒 Horarios", "btn-horarios");
+  boton.type = "button";
+  boton.addEventListener("click", () => {
+    const contenido = crear("section");
+    contenido.appendChild(crear("h2", "Horarios · " + grupo));
+
+    const bloques = AGENDA[grupo] || [];
+    if (!bloques.length) contenido.appendChild(crear("p", "Horarios a definir"));
+
+    let dia, lista;
+    bloques.forEach(bloque => {
+      if (bloque.dia !== dia) {
+        dia = bloque.dia;
+        contenido.appendChild(crear("h3", dia));
+        lista = contenido.appendChild(crear("ul"));
+      }
+      const item = lista.appendChild(crear("li"));
+      item.appendChild(crear("strong", bloque.hora));
+      if (bloque.dupla) {
+        const fila = docentes.find(d => d.grupo === grupo && d.asignatura === bloque.dupla);
+        const docente = (fila && fila.docente) || "a completar";
+        item.appendChild(crear("span", `Dupla: ${bloque.dupla} · Docente: ${docente}`));
+      }
+    });
+
+    const cerrar = crear("button", "Cerrar", "cerrar");
+    cerrar.type = "button";
+    cerrar.addEventListener("click", () => ventanaHorarios.close());
+    contenido.appendChild(cerrar);
+
+    ventanaHorarios.replaceChildren(contenido);
+    ventanaHorarios.showModal();
+  });
+  document.getElementById("horarios").replaceChildren(boton);
 }

@@ -603,3 +603,58 @@ input[type="checkbox"] {
     transform-origin: left center;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
+
+/* Espaciado parejo del selector de grupo */
+.header + br { display: none; }
+.selector-grupos { padding: 12px 15px; }
+
+/* Horarios */
+.header #horarios { display: block; margin-top: 6px; }
+
+.btn-horarios {
+    padding: 5px 12px;
+    border: 1px solid white;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+.ventana-horarios {
+    width: min(420px, calc(100% - 30px));
+    max-height: 85vh;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Poppins', sans-serif;
+    color: #1d2433;
+    background: white;
+}
+
+.ventana-horarios::backdrop { background: rgba(0, 0, 0, 0.5); }
+.ventana-horarios section { padding: 18px; }
+.ventana-horarios h2 { margin: 0 0 8px; font-size: 17px; }
+.ventana-horarios h3 { margin: 14px 0 6px; font-size: 14px; color: #0042db; }
+.ventana-horarios ul { list-style: none; margin: 0; padding: 0; }
+
+.ventana-horarios li {
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: #eef3fc;
+    font-size: 14px;
+}
+
+.ventana-horarios li span { display: block; font-size: 12px; }
+
+.ventana-horarios .cerrar {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px;
+    border: none;
+    border-radius: 8px;
+    background: #0042db;
+    color: white;
+    cursor: pointer;
+}
