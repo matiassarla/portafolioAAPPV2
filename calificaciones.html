@@ -24,31 +24,24 @@
         </div>
 
         <div class="infoHeader">
-            <div class="grupo">AAPP Vista Linda | Plan 1996 Educación Extra Edad | |
+            <div class="grupo">AAPP Vista Linda | Plan 1996 Educación Extra Edad | <span id="grupo-actual"></span>
             </div>
 
             <div class="docente">
                 MATEMÁTICA | Docente: Sarla Martinez, Matías Ezequiel
             </div>
 
-            <div class="horarios">
-                LUN (11:50 a 12:25) - MAR (09:25 a 10:10) - MAR (10:15 a 11:00) - VIE (10:15 a 11:00)
-            </div>
+            <div class="horarios" id="horarios"></div>
 
-            <div class="verGrupos">
-                <button id="btn-grupos" title="Ver grupos">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Hamburger_icon.svg/250px-Hamburger_icon.svg.png"
-                        alt="Ver grupos" style="filter: invert(1)">
-                </button>
-                <div id="menu-grupos" class="menu-grupos oculto"></div>
-            </div>
         </div>
         <button id="btn-lista">Pasaje de lista</button>
     </div>
 
     <br>
 
-    <nav class="pestanas">
+    <nav id="menu-grupos" class="selector-grupos" aria-label="Grupos"></nav>
+
+    <nav class="pestanas" aria-label="Secciones">
         <a href="calificaciones.html" title="Calificaciones" id="calificaciones">Calificaciones</a>
         <a href="desarrollo.html" title="Desarrollo">Desarrollo</a>
         <a href="planificaciones.html" title="Planificaciones">Planificaciones</a>
@@ -59,12 +52,12 @@
 
     <div id="panel-lista">
         <input type="date" id="input-fecha" title="Seleccionar fecha">
-        <!-- <button id="btn-guardar-asistencia" type="button">Guardar asistencia</button> -->
     </div>
 
     <div id="contenedorTabla">
     </div>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
 
 </body>

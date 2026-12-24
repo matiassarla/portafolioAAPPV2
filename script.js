@@ -14,9 +14,6 @@ function calcularAsistencias(estudiante) {
     .length;
 }
 
-// Pegá acá la URL de tu aplicación web de Apps Script (termina en /exec)
-const API_URL = "https://script.google.com/macros/s/AKfycbxNDPTSlKHYM8A3XK1dCzP6UrxocIzzXWbgl-BT0gYgakkmmyff2wmbVjP4TZiNncQq/exec";
-
 async function llamarAPI(datos) {
   const clave = sessionStorage.getItem("clave") || prompt("Clave de acceso:");
   // Sin encabezados: así Apps Script no da error de CORS
@@ -90,39 +87,16 @@ async function cargarEstudiantes() {
     const data = await llamarAPI({ accion: "leer" });
 
     grupos = data.grupos;
-    crearMenuGrupos();
-    grupoActualIndex = 0;
 
-    estudiantes = grupos[grupoActualIndex].estudiantes;
-    actualizarTitulo();
-
-    estudiantes.sort((a, b) =>
-      a.apellidos.localeCompare(b.apellidos)
-    );
-
-    iniciarApp();
+    let guardado;
+    try { guardado = localStorage.getItem("grupo"); } catch (e) {}
+    seleccionarGrupo(Math.max(0, grupos.findIndex(g => g.nombre === guardado)));
     mostrarAviso("");
   } catch (error) {
     mostrarAviso("");
     console.error("Error cargando estudiantes:", error);
     alert("No se pudieron cargar los datos: " + error.message);
   }
-}
-
-function iniciarApp() {
-  mostrarTabla();
-}
-
-function cambiarGrupo() {
-  grupoActualIndex++;
-
-  if (grupoActualIndex >= grupos.length) {
-    grupoActualIndex = 0;
-  }
-
-  estudiantes = grupos[grupoActualIndex].estudiantes;
-
-  mostrarTabla(); // solo vuelve a dibujar
 }
 
 const enlaces = document.querySelectorAll(".pestanas a");
@@ -347,49 +321,34 @@ inputFecha.addEventListener("change", () => {
 
 const panelLista = document.getElementById("panel-lista");
 
-const btnGrupos = document.getElementById("btn-grupos");
-
-if (btnGrupos) {
-  btnGrupos.addEventListener("click", (e) => {
-    e.preventDefault();
-
-    const menu = document.getElementById("menu-grupos");
-
-    menu.classList.toggle("oculto");
-  });
-}
-
 function crearMenuGrupos() {
   const menu = document.getElementById("menu-grupos");
-
   menu.innerHTML = "";
 
   grupos.forEach((grupo, index) => {
     const btn = document.createElement("button");
-    if (index === grupoActualIndex) {
-      btn.classList.add("grupo-activo");
-    }
+    btn.type = "button";
     btn.textContent = grupo.nombre;
-
-    btn.addEventListener("click", () => {
-      grupoActualIndex = index;
-      estudiantes = grupos[index].estudiantes;
-
-      estudiantes.sort((a, b) =>
-        a.apellidos.localeCompare(b.apellidos)
-      );
-
-      mostrarTabla();
-      actualizarTitulo();
-      crearMenuGrupos();
-      menu.classList.add("oculto");
-    });
-
+    btn.setAttribute("aria-pressed", index === grupoActualIndex);
+    btn.addEventListener("click", () => seleccionarGrupo(index));
     menu.appendChild(btn);
   });
 }
 
-function actualizarTitulo() {
-  const nombreGrupo = grupos[grupoActualIndex].nombre;
-  document.title = `${nombreGrupo} - Portafolio AAPP`;
+function seleccionarGrupo(index) {
+  grupoActualIndex = index;
+  estudiantes = grupos[index].estudiantes;
+  estudiantes.sort((a, b) => a.apellidos.localeCompare(b.apellidos));
+
+  const nombre = grupos[index].nombre;
+  try { localStorage.setItem("grupo", nombre); } catch (e) {}
+
+  document.getElementById("grupo-actual").textContent = nombre;
+  document.getElementById("horarios").textContent = HORARIOS[nombre] || "Horarios a definir";
+  document.title = `${nombre} - Portafolio AAPP`;
+
+  crearMenuGrupos();
+  mostrarTabla();
+  document.querySelector('#menu-grupos [aria-pressed="true"]')
+    .scrollIntoView({ block: "nearest", inline: "nearest" });
 }
