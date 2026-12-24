@@ -228,6 +228,7 @@ function mostrarTabla() {
       asistio = !asistio;
 
       estudiante.registros[fechaActual] = asistio;
+      fila.children[3].textContent = calcularAsistencias(estudiante);
 
       estado.textContent = asistio ? "✔" : "✖";
       estado.title = asistio ? "Asistió" : "No asistió";
