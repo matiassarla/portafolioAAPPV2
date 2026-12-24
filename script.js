@@ -51,12 +51,13 @@ let huboError = false;
 
 function guardar(estudiante, cambio) {
   const grupo = grupos[grupoActualIndex].nombre;
+  const semestre = semestreActual;
   if (pendientes === 0) huboError = false;
   pendientes++;
   mostrarAviso("Guardando…");
 
   cola = cola
-    .then(() => llamarAPI({ ...cambio, grupo, id: estudiante.id }))
+    .then(() => llamarAPI({ ...cambio, semestre, grupo, id: estudiante.id }))
     .catch(error => {
       huboError = true;
       alert("No se guardó el cambio: " + error.message + ". Recargá la página.");
@@ -78,7 +79,9 @@ window.addEventListener("beforeunload", e => {
 });
 
 let grupos = [];
-let docentes = [];
+let semestres = {};
+let semestreActual;
+let horarios = [];
 let grupoActualIndex = 0;
 let estudiantes = [];
 
@@ -87,12 +90,16 @@ async function cargarEstudiantes() {
     mostrarAviso("Cargando…");
     const data = await llamarAPI({ accion: "leer" });
 
-    grupos = data.grupos;
-    docentes = data.docentes || [];
+    semestres = data.semestres;
+    horarios = data.horarios;
+
+    const disponibles = Object.keys(semestres).sort();
+    if (!disponibles.length) throw new Error("No hay estudiantes con semestre en la planilla");
 
     let guardado;
-    try { guardado = localStorage.getItem("grupo"); } catch (e) {}
-    seleccionarGrupo(Math.max(0, grupos.findIndex(g => g.nombre === guardado)));
+    try { guardado = sessionStorage.getItem("semestre"); } catch (e) {}
+    // Por defecto, el semestre más reciente
+    seleccionarSemestre(semestres[guardado] ? guardado : disponibles[disponibles.length - 1]);
     mostrarAviso("");
   } catch (error) {
     mostrarAviso("");
@@ -337,6 +344,31 @@ function crearMenuGrupos() {
   });
 }
 
+const menuSemestres = document.createElement("nav");
+menuSemestres.className = "selector-grupos";
+menuSemestres.setAttribute("aria-label", "Semestres");
+menuSemestres.style.paddingBottom = "0";
+document.getElementById("menu-grupos")?.before(menuSemestres);
+
+function seleccionarSemestre(semestre) {
+  semestreActual = semestre;
+  grupos = semestres[semestre];
+  try { sessionStorage.setItem("semestre", semestre); } catch (e) {}
+
+  menuSemestres.replaceChildren(...Object.keys(semestres).sort().map(nombre => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = nombre.replace(/^(\d+)-S(\d)$/, "$1 · Semestre $2");
+    btn.setAttribute("aria-pressed", nombre === semestre);
+    btn.addEventListener("click", () => seleccionarSemestre(nombre));
+    return btn;
+  }));
+
+  let grupo;
+  try { grupo = localStorage.getItem("grupo"); } catch (e) {}
+  seleccionarGrupo(Math.max(0, grupos.findIndex(g => g.nombre === grupo)));
+}
+
 function seleccionarGrupo(index) {
   grupoActualIndex = index;
   estudiantes = grupos[index].estudiantes;
@@ -378,7 +410,10 @@ function prepararHorarios(grupo) {
     const contenido = crear("section");
     contenido.appendChild(crear("h2", "Horarios · " + grupo));
 
-    const bloques = AGENDA[grupo] || [];
+    const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const bloques = horarios
+      .filter(h => h.semestre === semestreActual && h.grupo === grupo)
+      .sort((a, b) => dias.indexOf(a.dia) - dias.indexOf(b.dia) || a.hora.localeCompare(b.hora));
     if (!bloques.length) contenido.appendChild(crear("p", "Horarios a definir"));
 
     let dia, lista;
@@ -390,10 +425,9 @@ function prepararHorarios(grupo) {
       }
       const item = lista.appendChild(crear("li"));
       item.appendChild(crear("strong", bloque.hora));
-      if (bloque.dupla) {
-        const fila = docentes.find(d => d.grupo === grupo && d.asignatura === bloque.dupla);
-        const docente = (fila && fila.docente) || "a completar";
-        item.appendChild(crear("span", `Dupla: ${bloque.dupla} · Docente: ${docente}`));
+      if (bloque.asignatura) {
+        const docente = bloque.docente || "a completar";
+        item.appendChild(crear("span", `Dupla: ${bloque.asignatura} · Docente: ${docente}`));
       }
     });
 
