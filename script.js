@@ -33,14 +33,52 @@ async function llamarAPI(datos) {
   return data;
 }
 
+// Aviso flotante: "Cargando…", "Guardando…", "Guardado ✓"
+const aviso = document.createElement("div");
+aviso.setAttribute("role", "status");
+aviso.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 16px;border-radius:10px;background:rgba(0,0,0,0.8);color:white;font-family:Poppins,sans-serif;font-size:14px;z-index:2000;pointer-events:none;display:none";
+document.body.appendChild(aviso);
+
+let temporizadorAviso;
+function mostrarAviso(texto, duracion) {
+  clearTimeout(temporizadorAviso);
+  aviso.textContent = texto;
+  aviso.style.display = texto ? "block" : "none";
+  if (duracion) temporizadorAviso = setTimeout(() => mostrarAviso(""), duracion);
+}
+
 // Guarda de a un cambio, en orden
 let cola = Promise.resolve();
+let pendientes = 0;
+let huboError = false;
+
 function guardar(estudiante, cambio) {
   const grupo = grupos[grupoActualIndex].nombre;
+  if (pendientes === 0) huboError = false;
+  pendientes++;
+  mostrarAviso("Guardando…");
+
   cola = cola
     .then(() => llamarAPI({ ...cambio, grupo, id: estudiante.id }))
-    .catch(error => alert("No se guardó el cambio: " + error.message + ". Recargá la página."));
+    .catch(error => {
+      huboError = true;
+      alert("No se guardó el cambio: " + error.message + ". Recargá la página.");
+    })
+    .then(() => {
+      pendientes--;
+      if (pendientes > 0) return;
+      if (huboError) mostrarAviso("Hay cambios sin guardar", 5000);
+      else mostrarAviso("Guardado ✓", 2000);
+    });
 }
+
+// Avisa si se intenta cerrar la página mientras se guarda
+window.addEventListener("beforeunload", e => {
+  if (pendientes > 0) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
 
 let grupos = [];
 let grupoActualIndex = 0;
@@ -48,6 +86,7 @@ let estudiantes = [];
 
 async function cargarEstudiantes() {
   try {
+    mostrarAviso("Cargando…");
     const data = await llamarAPI({ accion: "leer" });
 
     grupos = data.grupos;
@@ -62,7 +101,9 @@ async function cargarEstudiantes() {
     );
 
     iniciarApp();
+    mostrarAviso("");
   } catch (error) {
+    mostrarAviso("");
     console.error("Error cargando estudiantes:", error);
     alert("No se pudieron cargar los datos: " + error.message);
   }
@@ -260,7 +301,21 @@ function formatearFecha(fechaString) {
     month: "long"
   };
 
-  return fecha.toLocaleDateString("es-ES", opciones);
+  let partes = fecha
+    .toLocaleDateString("es-ES", opciones)
+    .replace(",", "")
+    .split(" ");
+
+  // Capitalizar día
+  partes[0] = partes[0].charAt(0).toUpperCase() + partes[0].slice(1);
+
+  // Capitalizar mes
+  const ultimoIndice = partes.length - 1;
+  partes[ultimoIndice] =
+    partes[ultimoIndice].charAt(0).toUpperCase() +
+    partes[ultimoIndice].slice(1);
+
+  return partes.join(" ");
 }
 
 cargarEstudiantes();
