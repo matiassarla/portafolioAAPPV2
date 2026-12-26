@@ -80,6 +80,35 @@ window.addEventListener("beforeunload", e => {
 
 let grupos = [];
 let semestres = {};
+
+// Fotos ya descargadas (se borran al cerrar la pestaña)
+const FOTO_VACIA = "data:image/gif;base64,R0lGODlhAQABAIAAAMzMzP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+let fotos = {};
+try { fotos = JSON.parse(sessionStorage.getItem("fotos")) || {}; } catch (e) {}
+const pedidas = new Set();
+
+function nombreFoto(ruta) {
+  return String(ruta).split("/").pop();
+}
+
+async function cargarFotos() {
+  const faltan = [...new Set(estudiantes.map(e => nombreFoto(e.foto)))]
+    .filter(n => n && !fotos[n] && !pedidas.has(n));
+  if (!faltan.length) return;
+  faltan.forEach(n => pedidas.add(n));
+
+  try {
+    const data = await llamarAPI({ accion: "fotos", nombres: faltan });
+    Object.assign(fotos, data.fotos);
+    document.querySelectorAll("img[data-nombre]").forEach(img => {
+      if (fotos[img.dataset.nombre]) img.src = fotos[img.dataset.nombre];
+    });
+    try { sessionStorage.setItem("fotos", JSON.stringify(fotos)); } catch (e) {}
+  } catch (error) {
+    faltan.forEach(n => pedidas.delete(n));
+    console.error("Error cargando fotos:", error);
+  }
+}
 let semestreActual;
 let horarios = [];
 let desarrollos = [];
@@ -175,7 +204,8 @@ function agregarImagen(fila, ruta) {
   const celda = document.createElement("td");
 
   const imagen = document.createElement("img");
-  imagen.src = ruta;
+  imagen.dataset.nombre = nombreFoto(ruta);
+  imagen.src = fotos[imagen.dataset.nombre] || FOTO_VACIA;
 
   imagen.classList.add("foto-estudiante"); // 👈 importante
 
@@ -387,6 +417,7 @@ function seleccionarGrupo(index) {
   crearMenuGrupos();
   mostrarTabla();
   document.dispatchEvent(new Event("cambio-grupo"));
+  cargarFotos();
   document.querySelector('#menu-grupos [aria-pressed="true"]')
     .scrollIntoView({ block: "nearest", inline: "nearest" });
 }
