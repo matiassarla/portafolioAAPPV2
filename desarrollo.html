@@ -34,7 +34,6 @@
             <div class="horarios" id="horarios"></div>
 
         </div>
-        <button id="btn-lista">Pasaje de lista</button>
     </div>
 
     <br>
@@ -50,16 +49,47 @@
 
     <br>
 
-    <div id="panel-lista">
-        <input type="date" id="input-fecha" title="Seleccionar fecha">
-    </div>
+    <!-- script.js necesita estos dos elementos; acá quedan ocultos -->
+    <div id="panel-lista"><input type="date" id="input-fecha" title="Fecha"></div>
+    <div id="contenedorTabla" style="display:none"></div>
 
-    <div id="contenedorTabla">
-    </div>
+    <main class="desarrollo">
+        <details id="caja-form">
+            <summary id="titulo-form">+ Ingresar nuevo desarrollo</summary>
+            <form id="form-desarrollo">
+                <div class="campos">
+                    <label>Fecha <input type="date" name="fecha" required></label>
+                    <label>Horas <input type="number" name="horas" min="0" max="10" value="2" required></label>
+                    <label>Dictado <select name="dictado"><option>Sí</option><option>No</option></select></label>
+                    <label>Evaluación <select name="evaluacion"><option>No</option><option>Sí</option></select></label>
+                    <label>Tipo de clase <select name="tipo"><option>Común</option><option>Dupla</option><option>Extra</option></select></label>
+                </div>
+                <label>Desarrollo <textarea name="texto" rows="6" required></textarea></label>
+                <button type="button" id="btn-asistencia">Insertar asistencia de esa fecha</button>
+                <label>Enlace a material (opcional) <input type="url" name="enlace" placeholder="https://..."></label>
+                <div class="acciones">
+                    <button type="submit" id="btn-guardar-desarrollo">Guardar</button>
+                    <button type="button" id="btn-cancelar">Cancelar</button>
+                </div>
+            </form>
+        </details>
+
+        <div class="filtros">
+            <input type="search" id="filtro-texto" placeholder="Buscar en el desarrollo" aria-label="Buscar">
+            <select id="filtro-mes" aria-label="Mes"><option value="">Todos los meses</option></select>
+        </div>
+        <p id="resumen-horas"></p>
+
+        <table class="tabla-desarrollo">
+            <thead><tr><th>Fecha</th><th>Desarrollo</th><th>Evaluación</th><th>Dictado</th><th>Horas</th><th>Tipo</th><th>Acciones</th></tr></thead>
+            <tbody id="lista-desarrollo"></tbody>
+        </table>
+    </main>
 
     <script src="config.js"></script>
     <script src="horarios.js"></script>
     <script src="script.js"></script>
+    <script src="desarrollo.js"></script>
 
 </body>
 

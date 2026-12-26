@@ -82,6 +82,7 @@ let grupos = [];
 let semestres = {};
 let semestreActual;
 let horarios = [];
+let desarrollos = [];
 let grupoActualIndex = 0;
 let estudiantes = [];
 
@@ -92,6 +93,7 @@ async function cargarEstudiantes() {
 
     semestres = data.semestres;
     horarios = data.horarios;
+    desarrollos = data.desarrollos || [];
 
     const disponibles = Object.keys(semestres).sort();
     if (!disponibles.length) throw new Error("No hay estudiantes con semestre en la planilla");
@@ -384,6 +386,7 @@ function seleccionarGrupo(index) {
 
   crearMenuGrupos();
   mostrarTabla();
+  document.dispatchEvent(new Event("cambio-grupo"));
   document.querySelector('#menu-grupos [aria-pressed="true"]')
     .scrollIntoView({ block: "nearest", inline: "nearest" });
 }

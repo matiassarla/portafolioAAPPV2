@@ -658,3 +658,30 @@ input[type="checkbox"] {
     color: white;
     cursor: pointer;
 }
+
+/* Desarrollo */
+.desarrollo { padding: 15px; font-family: 'Poppins', sans-serif; color: #1d2433; }
+.desarrollo details, .desarrollo .filtros, #resumen-horas { margin: 0 0 12px; }
+.desarrollo details { background: white; border-radius: 10px; }
+.desarrollo summary { padding: 12px; border-radius: 10px; background: #30598f; color: white; font-weight: bold; cursor: pointer; }
+.desarrollo form { display: grid; gap: 10px; padding: 12px; }
+.desarrollo label { display: grid; gap: 4px; font-size: 13px; }
+.desarrollo .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.desarrollo input, .desarrollo select, .desarrollo textarea { box-sizing: border-box; width: 100%; padding: 8px; border: 1px solid #bcc6d8; border-radius: 6px; font: inherit; }
+.desarrollo button { padding: 7px 14px; margin-right: 6px; border: none; border-radius: 6px; background: #0042db; color: white; font-family: inherit; cursor: pointer; }
+.desarrollo .filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.desarrollo .filtros > * { flex: 1 1 180px; width: auto; }
+#resumen-horas { padding: 8px 12px; border-radius: 8px; background: white; font-weight: bold; }
+.tabla-desarrollo { width: 100%; border-collapse: collapse; background: white; font-size: 14px; }
+.tabla-desarrollo th { background: #3d73bd; color: white; }
+.tabla-desarrollo th, .tabla-desarrollo td { padding: 8px; border: 1px solid #c5cddb; vertical-align: top; }
+.tabla-desarrollo .texto { white-space: pre-wrap; text-align: left; }
+.tabla-desarrollo .texto a { display: block; margin-top: 8px; }
+.tabla-desarrollo button { margin: 2px; }
+
+@media (max-width: 700px) {
+    .tabla-desarrollo thead { display: none; }
+    .tabla-desarrollo, .tabla-desarrollo tbody, .tabla-desarrollo tr, .tabla-desarrollo td { display: block; }
+    .tabla-desarrollo tr { margin-bottom: 12px; }
+    .tabla-desarrollo td[data-titulo]::before { content: attr(data-titulo) ": "; font-weight: bold; }
+}
